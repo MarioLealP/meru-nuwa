@@ -7,6 +7,14 @@
   NetworkPolicy sees the client's address, firewalld does not gate NodePorts, and an `extraPorts` Service gives its HTTP
   port a random NodePort too. Comments only; no chart version change.
 
+## nuwa-app 0.34.0
+
+### Added
+- `MERU_IMAGE_TAG` in the app container's environment: the image tag, the release tag (a commit's first 12 characters)
+  that meru-release writes to `deploy/values.yaml` on every release. An app reports its running version from this
+  instead of a build-time stamp, which the key-free build never knew. The app container only - sidecars may run
+  another image, and a migrate Job never reports a version.
+
 ## nuwa-app 0.33.0
 
 ### Added
