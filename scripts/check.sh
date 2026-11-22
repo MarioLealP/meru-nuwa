@@ -172,6 +172,16 @@ if helm template minimal "$chart" -n test -f "$chart/ci/minimal-values.yaml" --s
   exit 1
 fi
 
+echo "== MERU_IMAGE_TAG: the image tag, the app container only"
+dep=$(helm template full "$chart" -n test -f "$chart/ci/full-values.yaml" --show-only templates/deployment.yaml)
+[ "$(grep -c 'name: MERU_IMAGE_TAG' <<<"$dep")" = 1 ] ||
+  { echo "full: MERU_IMAGE_TAG must appear exactly once (the app container only)" >&2; exit 1; }
+grep -A1 'name: MERU_IMAGE_TAG' <<<"$dep" | grep -q 'value: "3f2c1ab"' ||
+  { echo "full: MERU_IMAGE_TAG is not the image tag" >&2; exit 1; }
+job=$(helm template job "$chart" -n test -f "$chart/ci/job-values.yaml" --show-only templates/cronjob.yaml)
+grep -A1 'name: MERU_IMAGE_TAG' <<<"$job" | grep -q 'value: ""' ||
+  { echo "job: MERU_IMAGE_TAG missing (empty is still set when the file names no tag)" >&2; exit 1; }
+
 # meru-baseline: the network policies Meru puts in every app namespace.
 baseline=charts/meru-baseline
 for values in "$baseline"/ci/*-values.yaml; do

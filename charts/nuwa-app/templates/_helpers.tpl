@@ -210,6 +210,12 @@ containers:
     env:
       - name: PORT
         value: {{ .Values.port | quote }}
+      # The running version: the image tag, which is the release tag (a commit's first 12 characters). meru-release
+      # rewrites image.tag on every release, so this env is the one version source that can't go stale - an app
+      # reports it instead of stamping a build file (the build never knows the tag). The app container only:
+      # sidecars may run another image, and a migrate Job never reports a version.
+      - name: MERU_IMAGE_TAG
+        value: {{ .Values.image.tag | quote }}
       {{- if .Values.otel.enabled }}
       - name: OTEL_SERVICE_NAME
         value: {{ .Values.name }}
