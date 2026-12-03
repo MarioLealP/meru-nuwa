@@ -79,6 +79,31 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: {{ . }}
+---
+# And the other way: every pod of the app except its Postgres may reach the front door on 443, for the public names
+# (auth., git., glitchtip. ...) that resolve to the node. Once the Caddy pods own the node's 443 (a LoadBalancer
+# Service), kube-proxy rewrites node:443 to the Caddy pod before the policy looks, so an app's own
+# `toAddresses: <node>/32 [443]` no longer matches - only a rule naming the namespace does (tested on Alexander
+# 2026-12-03). Ingress-controller namespaces are the standard target for this; the Kubernetes docs call ipBlock
+# matching of rewritten addresses undefined.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: meru-front-door-out
+  labels:
+    {{- include "meru-baseline.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: cnpg.io/cluster, operator: DoesNotExist }
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+      ports:
+        - { protocol: TCP, port: 443 }
 {{- end }}
 ---
 # nuwa-app's migration Job (PreSync): DNS and the namespace's own Postgres, nothing else.
