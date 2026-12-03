@@ -7,6 +7,13 @@
   NetworkPolicy sees the client's address, firewalld does not gate NodePorts, and an `extraPorts` Service gives its HTTP
   port a random NodePort too. Comments only; no chart version change.
 
+## meru-baseline 0.4.0
+
+### Added
+- `meru-front-door-out`: every pod of the app except its Postgres may reach the front door's namespace on 443. Once the
+  Caddy pods own the node's 443, kube-proxy rewrites node:443 to the Caddy pod before the policy looks, so the apps'
+  `toAddresses: <node>/32 [443]` stops matching (tested on Alexander 2026-12-03); naming the namespace does.
+
 ## meru-baseline 0.3.0
 
 ### Added

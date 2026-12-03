@@ -6,7 +6,8 @@
 databaseClients: []
 
 # The front door: the namespace the Caddy pods run in (Meru/caddy). They reach every app the way the host Caddy did
-# from the node's address, so each app keeps working without listing them. Empty = no front-door rule.
+# from the node's address, so each app keeps working without listing them; and every app may reach them on 443 (the
+# public names). Empty = no front-door rules.
 frontDoorNamespace: caddy
 
 # The node's cni0 address: the kubelet's probes come from it.
