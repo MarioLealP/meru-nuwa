@@ -199,6 +199,14 @@ for want in '  name: meru-default-deny' '  podSelector: {}' '  policyTypes: \[In
   '              kubernetes.io/metadata.name: garage' '        - { protocol: TCP, port: 3900 }'; do
   grep -qx "$want" <<<"$policy" || { echo "baseline: missing '$want'" >&2; exit 1; }
 done
+front=$(sed -n '/name: meru-front-door/,/^---/p' <<<"$policy")
+for want in '      - { key: cnpg.io/cluster, operator: DoesNotExist }' '              kubernetes.io/metadata.name: caddy'; do
+  grep -qx "$want" <<<"$front" || { echo "baseline: meru-front-door missing '$want'" >&2; exit 1; }
+done
+if helm template b "$baseline" -n test --set frontDoorNamespace= | grep -q 'meru-front-door'; then
+  echo "baseline: frontDoorNamespace empty, but meru-front-door rendered" >&2
+  exit 1
+fi
 if sed -n '/name: meru-database/,/^---/p' <<<"$policy" | sed -n '/ingress:/,/ports:/p' | grep -q 'namespaceSelector:'; then
   echo "baseline: no databaseClients set, but the database lets another namespace in" >&2
   exit 1

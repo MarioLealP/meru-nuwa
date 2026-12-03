@@ -58,6 +58,28 @@ spec:
               kubernetes.io/metadata.name: {{ .Values.backupStore.namespace }}
       ports:
         - { protocol: TCP, port: {{ .Values.backupStore.port }} }
+{{- with .Values.frontDoorNamespace }}
+---
+# The front door (the Caddy pods, Meru/caddy) may reach every pod of the app except its Postgres, on any port - the
+# same reach the host Caddy had from the node's address, which nuwa-app's own policy lets in. Caddy only proxies to
+# the addresses its Caddyfile names, so the port is chosen there, not here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: meru-front-door
+  labels:
+    {{- include "meru-baseline.labels" $ | nindent 4 }}
+spec:
+  podSelector:
+    matchExpressions:
+      - { key: cnpg.io/cluster, operator: DoesNotExist }
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ . }}
+{{- end }}
 ---
 # nuwa-app's migration Job (PreSync): DNS and the namespace's own Postgres, nothing else.
 apiVersion: networking.k8s.io/v1

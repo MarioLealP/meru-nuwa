@@ -3,13 +3,14 @@
   "title": "meru-baseline values",
   "type": "object",
   "additionalProperties": false,
-  "required": ["databaseClients", "nodeAddress", "apiServer", "cnpgNamespace", "backupStore"],
+  "required": ["databaseClients", "frontDoorNamespace", "nodeAddress", "apiServer", "cnpgNamespace", "backupStore"],
   "properties": {
     "databaseClients": {
       "type": "array",
       "items": { "type": "string", "pattern": "^[a-z]([-a-z0-9]{0,61}[a-z0-9])?$" },
       "uniqueItems": true
     },
+    "frontDoorNamespace": { "type": "string", "pattern": "^([a-z]([-a-z0-9]{0,61}[a-z0-9])?)?$" },
     "nodeAddress": { "type": "string", "pattern": "^[0-9.]+/[0-9]+$" },
     "apiServer": {
       "type": "object",
