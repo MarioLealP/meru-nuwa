@@ -7,6 +7,13 @@
   NetworkPolicy sees the client's address, firewalld does not gate NodePorts, and an `extraPorts` Service gives its HTTP
   port a random NodePort too. Comments only; no chart version change.
 
+## meru-baseline 0.3.0
+
+### Added
+- `meru-front-door`: the Caddy pods' namespace (`frontDoorNamespace`, default `caddy`, Meru/caddy) may reach every pod
+  of the app except its Postgres. Caddy moves from the host into k3s; until now it reached apps from the node's address,
+  which nuwa-app's policy already lets in. Set `frontDoorNamespace: ""` to render no rule.
+
 ## nuwa-app 0.34.0
 
 ### Added
