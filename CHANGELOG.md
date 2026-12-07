@@ -3,6 +3,9 @@
 ## [Unreleased]
 
 ### Fixed
+- Renovate preset: the nuwa-base copier template is no longer digest-pinned (`pinDigests: false` on the copier rule).
+  The pin never stuck (copier's `_commit` keeps the tag), so every run re-proposed it, found the merged pin PR of the
+  same title and skipped the branch - the v0.3.1 bump with it, in every repo without an open template PR.
 - `values.yaml` comments for `extraPorts` and `nodePorts` said NodePort traffic arrives from the node's address. The
   NetworkPolicy sees the client's address, firewalld does not gate NodePorts, and an `extraPorts` Service gives its HTTP
   port a random NodePort too. Comments only; no chart version change.
